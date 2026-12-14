@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+
+# IDE and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+.pio/
+build/
+dist/
+*.o
+*.elf
+*.bin
+*.hex
+
+# Generated data (commit selected examples intentionally)
+data/raw/
+data/generated/
+*.log
