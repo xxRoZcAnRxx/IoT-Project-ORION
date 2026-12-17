@@ -1,38 +1,45 @@
 
 #include <Arduino.h>
 #include <Wire.h>
+#include <Adafruit_Sensor.h>
+#include <Adafruit_BMP280.h>
 
-#define SDA_PIN 21
-#define SCL_PIN 22
+Adafruit_BMP280 bmp;
 
 void setup() {
     Serial.begin(115200);
     delay(1000);
 
-    Serial.println("\n==============================");
-    Serial.println("       ORION I2C SCANNER");
-    Serial.println("==============================");
+    Wire.begin(21, 22);
 
-    Wire.begin(SDA_PIN, SCL_PIN);
+    Serial.println("\n===== ORION BMP280 TEST =====");
 
-    Serial.println("Scanning I2C bus...");
-
-    int devicesFound = 0;
-
-    for (byte address = 1; address < 127; address++) {
-        Wire.beginTransmission(address);
-        byte error = Wire.endTransmission();
-
-        if (error == 0) {
-            Serial.printf("Device found at 0x%02X\n", address);
-            devicesFound++;
-        }
+    if (!bmp.begin(0x76)) {
+        Serial.println("[ERROR] BMP280 initialization failed!");
+        while (1) delay(100);
     }
 
-    Serial.println("------------------------------");
-    Serial.printf("Total devices found: %d\n", devicesFound);
-    Serial.println("Scan complete.");
+    Serial.println("[SUCCESS] BMP280 initialized.");
+
+    bmp.setSampling(
+        Adafruit_BMP280::MODE_NORMAL,
+        Adafruit_BMP280::SAMPLING_X2,
+        Adafruit_BMP280::SAMPLING_X16,
+        Adafruit_BMP280::FILTER_X16,
+        Adafruit_BMP280::STANDBY_MS_500
+    );
 }
 
 void loop() {
+    float temperature = bmp.readTemperature();
+    float pressure = bmp.readPressure();
+
+    Serial.printf(
+        "Temperature: %.2f C | Pressure: %.2f Pa | %.2f hPa\n",
+        temperature,
+        pressure,
+        pressure / 100.0
+    );
+
+    delay(1000);
 }
